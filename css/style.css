@@ -1,0 +1,351 @@
+:root {
+    --b: #2563eb;
+    --bd: #1d4ed8;
+    --bg: #f1f5f9;
+    --c: #fff;
+    --t: #0f172a;
+    --m: #64748b;
+    --l: #e2e8f0;
+    --ok: #16a34a;
+    --no: #dc2626
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--t);
+    font: 16px/1.5 "Segoe UI", Roboto, "Noto Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif
+}
+
+#nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 210px;
+    background: var(--c);
+    border-right: 1px solid var(--l);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px
+}
+
+.logo {
+    color: var(--b);
+    font-size: 18px;
+    margin-bottom: 12px
+}
+
+#nav a {
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--t);
+    text-decoration: none
+}
+
+#nav a.on {
+    background: var(--b);
+    color: #fff
+}
+
+main {
+    margin-left: 210px;
+    padding: 24px;
+    max-width: 1000px
+}
+
+h1 {
+    margin: 0 0 16px
+}
+
+h2 {
+    font-size: 17px;
+    margin: 0 0 10px
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px
+}
+
+.card,
+.panel {
+    background: var(--c);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 3px #0001;
+    margin-bottom: 16px
+}
+
+.card {
+    margin: 0
+}
+
+.card b {
+    display: block;
+    font-size: 28px;
+    color: var(--b)
+}
+
+.mu {
+    color: var(--m)
+}
+
+.bar {
+    background: var(--l);
+    border-radius: 8px;
+    height: 12px;
+    overflow: hidden
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: var(--b)
+}
+
+button,
+select,
+input {
+    font: inherit;
+    padding: 8px 12px;
+    border: 1px solid var(--l);
+    border-radius: 8px;
+    background: var(--c)
+}
+
+button {
+    cursor: pointer
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--b)
+}
+
+button.p {
+    background: var(--b);
+    color: #fff;
+    border-color: var(--b)
+}
+
+button.p:hover {
+    background: var(--bd)
+}
+
+button.ok {
+    color: var(--ok)
+}
+
+button.no {
+    color: var(--no)
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px
+}
+
+.fc {
+    background: var(--c);
+    border-radius: 16px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px #0002;
+    padding: 20px;
+    text-align: center
+}
+
+.hz {
+    font-size: 84px;
+    line-height: 1.1;
+    font-family: "Noto Serif SC", "Songti SC", SimSun, serif
+}
+
+.sm {
+    font-size: 40px
+}
+
+.py {
+    font-size: 26px;
+    color: var(--b)
+}
+
+.opts {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0
+}
+
+.opts button {
+    text-align: left;
+    padding: 12px
+}
+
+.opts button.sel {
+    background: #dbeafe;
+    border-color: var(--b)
+}
+
+.opts .big {
+    font-size: 28px
+}
+
+.q {
+    font-size: 44px;
+    text-align: center;
+    margin: 10px 0
+}
+
+.q.t {
+    font-size: 26px
+}
+
+.nv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 10px 0
+}
+
+.nv b {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--l);
+    cursor: pointer;
+    font-size: 13px
+}
+
+.nv .ok {
+    background: #bfdbfe
+}
+
+.nv .cur {
+    background: var(--b);
+    color: #fff
+}
+
+#timer {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--b)
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--c);
+    font-size: 14px
+}
+
+th,
+td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--l);
+    text-align: left;
+    vertical-align: top
+}
+
+th {
+    background: #eff6ff
+}
+
+.sc {
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--b)
+}
+
+.g {
+    color: var(--ok)
+}
+
+.r {
+    color: var(--no)
+}
+
+.w {
+    overflow-x: auto
+}
+
+.ch {
+    width: 100%;
+    max-height: 180px
+}
+
+.ch rect {
+    fill: var(--b)
+}
+
+.ch text {
+    font-size: 11px;
+    fill: var(--m)
+}
+
+.lab {
+    display: block;
+    margin: 4px 0
+}
+
+input[type=text] {
+    width: 100%;
+    font-size: 20px
+}
+
+#toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--t);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px
+}
+
+@media(max-width:800px) {
+    #nav {
+        position: static;
+        width: auto;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px
+    }
+
+    .logo {
+        display: none
+    }
+
+    #nav a {
+        white-space: nowrap
+    }
+
+    main {
+        margin: 0;
+        padding: 14px
+    }
+
+    .hz {
+        font-size: 64px
+    }
+}
