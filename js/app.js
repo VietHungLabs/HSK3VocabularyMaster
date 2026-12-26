@@ -2,7 +2,7 @@
     const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const TY = { 1: ['Hán → nghĩa (nhập)'], 2: ['Hán → Pinyin (nhập)'], 3: ['Hán → loại từ (chọn)', 1], 4: ['Nghĩa → Hán (nhập)'], 5: ['Hán → Pinyin (chọn)'], 6: ['Nghĩa → Hán (chọn)'], 7: ['Hán → nghĩa (chọn)'], 8: ['Hán → loại từ (4 đáp án)', 1], 9: ['Pinyin → Hán (chọn)'], 10: ['Tổng hợp Hán–Pinyin–nghĩa'] };
     const OF = { 5: 'Pinyin', 6: 'Hanzi', 7: 'Meaning', 9: 'Hanzi' };
-    let W = [], M = {}, META = {}, S = Store.def(), R = { mode: 'all', deck: [], i: 0, f: 0 }, C = { n: 20, types: [1, 2, 4, 5, 6, 7, 9, 10], scope: 'all', min: 0 }, B = { q: '', lv: '', st: '', so: 'id' };
+    let W = [], M = {}, META = {}, S = Store.def(), R = { mode: 'all', deck: [], i: 0, f: 0 }, C = { n: 20, types: [], scope: 'all', min: 0 }, B = { q: '', lv: '', st: '', so: 'id' };
     const save = () => Store.save(S), hasPOS = () => W.some(w => w.PartOfSpeech), toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; setTimeout(() => t.hidden = true, 3000) };
     const mastered = () => Object.values(S.mastery).filter(v => v == 'm').length, fmt = ms => { ms = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(ms / 60)).padStart(2, '0') + ':' + String(ms % 60).padStart(2, '0') };
     const card = (t, v) => `<div class=card><span class=mu>${t}</span><b>${v}</b></div>`;
