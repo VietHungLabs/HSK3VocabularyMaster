@@ -1,7 +1,7 @@
 (() => {
     const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const TY = { 1: ['Hán → nghĩa (nhập)'], 2: ['Hán → Pinyin (nhập)'], 3: ['Hán → loại từ (chọn)', 1], 4: ['Nghĩa → Hán (nhập)'], 5: ['Hán → Pinyin (chọn)'], 6: ['Nghĩa → Hán (chọn)'], 7: ['Hán → nghĩa (chọn)'], 8: ['Hán → loại từ (4 đáp án)', 1], 9: ['Pinyin → Hán (chọn)'], 10: ['Tổng hợp Hán–Pinyin–nghĩa'] };
-    const OF = { 5: 'Pinyin', 6: 'Hanzi', 7: 'Meaning', 9: 'Hanzi' };
+    const TY = { 1: ['Hán → nghĩa (nhập)'], 2: ['Hán → Pinyin (nhập)'], 3: ['Hán → loại từ (chọn)', 1], 4: ['Nghĩa → Hán (nhập)'], 5: ['Hán → Pinyin (chọn)'], 6: ['Nghĩa → Hán (chọn)'], 7: ['Hán → nghĩa (chọn)'], 8: ['Hán → loại từ (chọn)', 1], 9: ['Pinyin → Hán (chọn)'], 10: ['Tổng hợp Hán–Pinyin–nghĩa'] };
+    const OF = { 3: 'PartOfSpeech', 5: 'Pinyin', 6: 'Hanzi', 7: 'Meaning', 8: 'PartOfSpeech', 9: 'Hanzi' };
     let W = [], M = {}, META = {}, S = Store.def(), R = { mode: 'all', deck: [], i: 0, f: 0 }, C = { n: 20, types: [], scope: 'all', min: 0 }, B = { q: '', lv: '', st: '', so: 'id' };
     const save = () => Store.save(S), hasPOS = () => W.some(w => w.PartOfSpeech), toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; setTimeout(() => t.hidden = true, 3000) };
     const mastered = () => Object.values(S.mastery).filter(v => v == 'm').length, fmt = ms => { ms = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(ms / 60)).padStart(2, '0') + ':' + String(ms % 60).padStart(2, '0') };
@@ -36,9 +36,29 @@
 <button class=p data-a=start>Bắt đầu</button></div>`}
 
     function pick(w, t) {
-        const f = OF[t], ok = d => d.ID != w.ID && U.hk(d.Hanzi) != U.hk(w.Hanzi) && U.key(d[f]) != U.key(w[f]) && ((t != 5 && t != 9) || U.py(d.Pinyin) != U.py(w.Pinyin)) && ((t != 6 && t != 7) || !U.overlap(d.Meaning, w.Meaning));
+        const f = OF[t];
+        const baseOk = d => d.ID != w.ID && U.hk(d.Hanzi) != U.hk(w.Hanzi);
+        if (f == 'PartOfSpeech') {
+            const cur = String(w.PartOfSpeech || '').trim();
+            const pool = U.shuffle(W.filter(d => baseOk(d) && String(d.PartOfSpeech || '').trim() && String(d.PartOfSpeech).trim() != cur));
+            const seen = new Set([cur.toLowerCase()]), o = [];
+            for (const d of pool) {
+                const k = String(d.PartOfSpeech).trim().toLowerCase();
+                if (!seen.has(k)) { seen.add(k); o.push(d) }
+                if (o.length == 3) break;
+            }
+            if (o.length < 3) {
+                for (const d of U.shuffle(W.filter(d => baseOk(d) && !o.some(x => x.ID == d.ID)))) {
+                    o.push(d);
+                    if (o.length == 3) break;
+                }
+            }
+            return o;
+        }
+        const ok = d => baseOk(d) && U.key(d[f]) != U.key(w[f]) && ((t != 5 && t != 9) || U.py(d.Pinyin) != U.py(w.Pinyin)) && ((t != 6 && t != 7) || !U.overlap(d.Meaning, w.Meaning));
         const c = U.shuffle(W.filter(ok)), same = c.filter(d => d.Hanzi.length == w.Hanzi.length), o = [], seen = new Set([U.key(w[f])]);
-        for (const d of [...same, ...c]) { const k = U.key(d[f]); if (!seen.has(k)) { seen.add(k); o.push(d) } if (o.length == 3) break } return o
+        for (const d of [...same, ...c]) { const k = U.key(d[f]); if (!seen.has(k)) { seen.add(k); o.push(d) } if (o.length == 3) break }
+        return o;
     }
     function start() {
         const ty = C.types.filter(t => !TY[t][1] || hasPOS()); if (!ty.length) return toast('Hãy chọn ít nhất một dạng bài.');
@@ -65,6 +85,11 @@
             case 1: return { ok: U.mOk(a, w.Meaning) }; case 2: return { ok: U.py(a) == U.py(w.Pinyin) };
             case 4: return { ok: W.some(x => U.hk(x.Hanzi) == U.hk(a) && U.key(x.Meaning) == U.key(w.Meaning)) };
             case 10: { const p = U.py(a.p || '') == U.py(w.Pinyin), m = U.mOk(a.m || '', w.Meaning); return { ok: p && m, p, m } } default: return { ok: a == q.w }
+            case 3:
+            case 8: {
+                const picked = M[a];
+                return { ok: !!picked && String(picked.PartOfSpeech || '').trim() == String(w.PartOfSpeech || '').trim() };
+            }
         }
     }
     function submit() {
@@ -73,8 +98,11 @@
         S.history.push({ date: Date.now(), n: A.qs.length, ok, score: A.score, secs: A.secs, retry: !!A.retry }); save()
     }
     const shown = (q, k) => {
-        const w = M[q.w]; if (k == 'c') return q.t == 10 ? `${w.Pinyin} | ${w.Meaning}` : [1, 7].includes(q.t) ? w.Meaning : [2, 5].includes(q.t) ? w.Pinyin : `${w.Hanzi} (${w.Pinyin})`;
-        const a = q.a; if (!answered(q)) return '(bỏ trống)'; return q.o ? M[a][OF[q.t]] : q.t == 10 ? `${a.p || '—'} | ${a.m || '—'}` : a
+        const w = M[q.w];
+        if (k == 'c') return q.t == 10 ? `${w.Pinyin} | ${w.Meaning}` : [3, 8].includes(q.t) ? (w.PartOfSpeech || '—') : [1, 7].includes(q.t) ? w.Meaning : [2, 5].includes(q.t) ? w.Pinyin : `${w.Hanzi} (${w.Pinyin})`;
+        const a = q.a;
+        if (!answered(q)) return '(bỏ trống)';
+        return q.o ? (M[a]?.[OF[q.t]] ?? '—') : q.t == 10 ? `${a.p || '—'} | ${a.m || '—'}` : a;
     };
     function result() {
         const A = S.active, bt = {}; A.qs.forEach(q => { (bt[q.t] = bt[q.t] || [0, 0])[1]++; if (q.ok) bt[q.t][0]++ }); const bad = A.qs.filter(q => !q.ok).length;
